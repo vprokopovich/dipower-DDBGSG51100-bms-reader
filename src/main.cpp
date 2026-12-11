@@ -227,6 +227,18 @@ static void scanStep() {
        d.voltage, d.current);
 }
 
+static constexpr bool BMS_FIXED = BMS_PROTOCOL != 0;
+
+// Параметры связи, заданные в config.h (без автопоиска)
+static Link fixedLink() {
+  Link l;
+  l.locked = true;
+  l.protocol = BMS_PROTOCOL == 2 ? Protocol::Ascii : Protocol::Modbus;
+  l.baud = BMS_BAUD;
+  l.address = BMS_ADDRESS;
+  return l;
+}
+
 static void bmsTick() {
   static uint32_t lastPoll = 0;
   if (!bmsLink.locked) {
@@ -238,6 +250,9 @@ static void bmsTick() {
 
   BmsData d;
   if (pollBms(bmsLink, d, false)) {
+    if (BMS_FIXED && (okCount == 0 || failStreak >= 5)) {
+      logf("BMS на связи: SOC %.0f%%, %.2f В, %.2f А", d.soc, d.voltage, d.current);
+    }
     data = d;
     haveData = true;
     dataAt = millis();
@@ -247,7 +262,13 @@ static void bmsTick() {
     return;
   }
   errCount++;
-  if (++failStreak >= 5) {
+  if (failStreak < 255) failStreak++;
+  if (failStreak != 5) return;
+  if (BMS_FIXED) {
+    // Параметры заданы явно — продолжаем опрашивать так же, без перебора
+    logf("BMS не отвечает (%s, адрес %u, %lu бод). Проверьте кабель и A/B.",
+         pace::protocolName(bmsLink.protocol), bmsLink.address, (unsigned long)bmsLink.baud);
+  } else {
     logf("BMS перестала отвечать, начинаю поиск заново");
     bmsLink.locked = false;
     scanIndex = 0;
@@ -395,6 +416,11 @@ static void setupHttp() {
   });
   server.on("/log", HTTP_GET, handleLog);
   server.on("/api/rescan", HTTP_POST, [] {
+    if (BMS_FIXED) {
+      server.send(409, "application/json",
+                  "{\"ok\":false,\"error\":\"autodetect disabled (BMS_PROTOCOL != 0)\"}");
+      return;
+    }
     bmsLink.locked = false;
     scanIndex = 0;
     logf("Поиск BMS запущен вручную");
@@ -515,6 +541,11 @@ void setup() {
   }
 
   pace::reset(data);
+  if (BMS_FIXED) {
+    bmsLink = fixedLink();
+    logf("BMS: %s, адрес %u, %lu бод (автопоиск выключен)", pace::protocolName(bmsLink.protocol),
+         bmsLink.address, (unsigned long)bmsLink.baud);
+  }
 
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(DEVICE_HOSTNAME);
