@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Схема подключения BMS-монитора</title>
+<meta name="claude:search" content="Наглядная схема сборки монитора батареи: плата ESP32 DevKit на 38 выводов, модуль MAX485 и макетная плата с делителем из двух резисторов, плюс кабель RJ45 к порту RS485 батареи. Провода пронумерованы, есть чек-лист соединений с галочками и пошаговые советы для новичка. Похоже на инструкцию из набора для сборки или схему Fritzing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday, для новичка: спокойно, точно, без жаргона
+   IDEA лист инструкции из набора для сборки: номера проводов, «соедини одинаковые номера»
+   PICTURE большой вид сверху: ESP32, макетка с резисторами, модуль MAX485, кабель — провода с номерками
+   COLOUR белый, чёрный, кобальт #1240e0 полосой заголовка, бледно-синие зоны; цвета проводов как у Dupont
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT полоса заголовка, схема на всю ширину, ниже чек-лист и шаги; на телефоне схема прокручивается вбок */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111318,#e9ecf5);--mute:light-dark(#555b66,#a3abbd);--pale:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbea,#26304f);--blue:light-dark(#1240e0,#7d97ff);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:700;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600;margin-bottom:14px}
+h3{font-size:19px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#1240e0;color:#fff}
+.top p{color:#dfe6ff;margin-top:12px;font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-weight:600}
+.facts span{white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.diagram{min-width:880px}
+.diagram svg{display:block;width:100%;height:auto;color:var(--ink)}
+figure{margin:0}
+figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:80ch}
+.hint{display:none;color:var(--mute);font-size:14px;margin-bottom:6px}
+@media(max-width:900px){.hint{display:block}}
+.pale{background:var(--pale)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.done td{opacity:.45}
+tr.done td:first-child{opacity:1}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.n.r{border-radius:6px;width:auto;padding:0 6px}
+input[type=checkbox]{width:22px;height:22px;accent-color:#1240e0;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px}
+.meter{flex:1 1 160px;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:#1240e0;width:0;transition:width .3s}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+ul.buy{padding-left:20px;margin:0}
+ul.buy li{margin-bottom:6px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:22px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px}
+ol.steps>li::before{content:counter(s);font:700 34px/1 "Space Grotesk",sans-serif;color:var(--blue);grid-row:span 2}
+ol.steps ul{margin:4px 0 0;padding-left:18px}
+ol.steps ul li{margin-bottom:4px}
+.dont{border-left:4px solid var(--warn);padding:4px 0 4px 16px}
+.dont li{margin-bottom:6px}
+.small svg{display:block;width:100%;max-width:360px;height:auto;color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(20px,3vw,40px)}
+code{font-size:14px;background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--blue)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>Схема подключения BMS-монитора</h1>
+    <p>ESP32 + модуль MAX485 + кабель к батарее. Провода соединяют одинаковые номера на картинке. Паять ничего не нужно: два резистора стоят на макетной плате.</p>
+    <div class="facts"><span>9 проводов Dupont</span><span>2 резистора</span><span>1 сетевой кабель</span><span>≈ 30 минут</span></div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <p class="hint">Схема шире экрана — листайте её вбок.</p>
+    <figure>
+      <div class="scroll"><div class="diagram"><svg id="dia" viewBox="0 0 1200 730" role="img" aria-label="Вид сверху: ESP32, макетная плата с резисторами 1 и 2 килоома, модуль MAX485 и кабель RJ45. Провода пронумерованы от 1 до 9; одинаковые номера соединяются одним проводом."></svg></div></div>
+      <figcaption>Кружок с номером — конец провода. Провод №3 идёт от вывода «17» на ESP32 к выводу «DI» на модуле, и так далее. Цвета — для удобства: если ваши провода других цветов, это не важно, важно куда воткнут каждый конец.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band pale">
+  <div class="wrap two">
+    <div>
+      <h2>Чек-лист соединений</h2>
+      <div class="bar"><span id="cnt">0 из 13</span><div class="meter"><i id="met"></i></div><button id="rst" type="button">Сбросить</button></div>
+      <table class="stack"><thead><tr><th>✓</th><th>№</th><th>Откуда</th><th>Куда</th><th>Провод</th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+    <div>
+      <h2>Что нужно</h2>
+      <ul class="buy">
+        <li>Плата ESP32 (есть) и модуль MAX485 (есть).</li>
+        <li><b>Макетная плата</b> мини, на 400 точек (половинка) — любая.</li>
+        <li><b>Провода Dupont</b>: 3 штуки «мама–мама» и 6 штук «мама–папа». Лучше взять набор по 10–20 каждого вида.</li>
+        <li><b>Резисторы</b> 1 кОм и 2 кОм, 0,25 Вт. Нет 2 кОм — подойдёт 2,2 кОм или два по 1 кОм подряд.</li>
+        <li><b>Патч-корд RJ45</b> — обычный сетевой кабель, не жалко отрезать один конец.</li>
+        <li><b>USB-кабель micro-USB с передачей данных</b> (не «только зарядка») и зарядка 5 В / 1 А.</li>
+        <li>Мультиметр, кусачки или нож для зачистки, изолента или термоусадка, маленькая отвёртка.</li>
+        <li>Потом — пластиковая коробочка, чтобы всё спрятать.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Три вещи, которые полезно понять</h2>
+    <div class="grid3">
+      <div class="small">
+        <h3>Как устроена макетка</h3>
+        <svg id="bb" viewBox="0 0 340 190" role="img" aria-label="Пять дырочек в одном пронумерованном столбике соединены между собой внутри макетки."></svg>
+        <p>Пять дырочек одного пронумерованного столбика (строки a–e) внутри соединены полоской металла. Воткнули два провода в один столбик — они соединились. Соседние столбики между собой не связаны. Нижняя половина (f–j) — отдельная, её не используем, как и длинные полосы «+» и «−» по краям.</p>
+      </div>
+      <div class="small">
+        <h3>Зачем два резистора</h3>
+        <svg id="dv" viewBox="0 0 340 190" role="img" aria-label="Делитель: 5 вольт с модуля через 1 килоом, затем 2 килоома на землю; посередине около 3,3 вольта идёт на GPIO16."></svg>
+        <p>Модуль MAX485 «говорит» сигналом 5 В, а ESP32 рассчитана на 3,3 В — от 5 В её вход может со временем выйти из строя. Резисторы 1 кОм и 2 кОм делят 5 В в пропорции 1:2, и в средней точке получается около 3,3 В. Её и подаём на GPIO16.</p>
+      </div>
+      <div class="small">
+        <h3>Какие жилы кабеля нужны</h3>
+        <svg id="rj" viewBox="0 0 340 190" role="img" aria-label="Разъём RJ45 защёлкой вниз, контакты к себе: контакт 1 слева — бело-оранжевая жила, B; контакт 2 — оранжевая, A."></svg>
+        <p>Держите разъём защёлкой вниз, контактами к себе. Контакт 1 (слева) — бело-оранжевая жила, это <b>B</b>. Контакт 2 — оранжевая, это <b>A</b>. Остальные шесть жил не нужны. Если цвета другие — кабель обжат по другому стандарту: ориентируйтесь на номера контактов и прозвонку.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band pale">
+  <div class="wrap">
+    <h2>Сборка по шагам</h2>
+    <ol class="steps">
+      <li><h3>Подготовьте место</h3><ul>
+        <li>Работайте на деревянном или пластиковом столе. На металле контакты снизу плат могут замкнуться.</li>
+        <li>Пока собираете — USB не подключён. Правило на всё время: <b>любую перестановку проводов делайте при отключённом питании</b>.</li>
+        <li>Не кладите плату на пакет с пупырками или поролон, в котором она приехала: розовый антистатик ещё ладно, обычный пакет копит статику.</li>
+      </ul></li>
+      <li><h3>Найдите резисторы</h3><ul>
+        <li>Надёжнее всего — померить мультиметром в режиме «Ω» (20k): один покажет около 1,0 кОм, другой около 2,0 кОм.</li>
+        <li>По полоскам: 1 кОм — коричневая, чёрная, красная; 2 кОм — красная, чёрная, красная; 2,2 кОм — красная, красная, красная. Четвёртая полоска (золотая) — точность, её не считаем.</li>
+        <li>У резистора нет «плюса» и «минуса» — можно вставлять любой стороной.</li>
+      </ul></li>
+      <li><h3>Вставьте резисторы в макетку</h3><ul>
+        <li>Найдите цифры 1, 5, 10, 15 вдоль края макетки и отсчитайте нужные столбики. Используем верхнюю половину (строки a–e).</li>
+        <li>1 кОм — ножками в столбики <b>7 и 10</b>. 2 кОм — в столбики <b>10 и 13</b>. Ножки согните пинцетом или пальцами, вставляйте до упора.</li>
+        <li>Ножки длинные — их можно подкусить, оставив около 1 см.</li>
+      </ul></li>
+      <li><h3>Подключите провода по номерам</h3><ul>
+        <li>Идите по чек-листу сверху вниз и ставьте галочку после каждого провода.</li>
+        <li>Выводы на ESP32 подписаны прямо на плате: «17», «16», «4», «GND», «5V». Не путайте <b>5V</b> (левый ряд, самый нижний) с <b>3V3</b> (левый ряд, самый верхний).</li>
+        <li>Перемычку между DE и RE делает макетка: оба провода (№4 и №5) и провод от GPIO4 (№6) идут в один столбик 3.</li>
+        <li>Разъём Dupont надевается на штырёк до щелчка, без перекоса. Подёргайте каждый провод: не должен слетать.</li>
+      </ul></li>
+      <li><h3>Подготовьте кабель</h3><ul>
+        <li>Отрежьте один разъём, снимите 3–4 см внешней оболочки, не повредив жилы.</li>
+        <li>Прозвоните мультиметром: контакт 1 разъёма → бело-оранжевая жила, контакт 2 → оранжевая.</li>
+        <li>Зачистите эти две жилы на 5–7 мм. Остальные шесть — укоротите и <b>заизолируйте каждую отдельно</b>: на контактах 4 и 5 шина CAN батареи, их нельзя замыкать.</li>
+        <li>Оранжевую — под винт <b>A</b>, бело-оранжевую — под винт <b>B</b>. Какой винт какой — видно по подписи на плате модуля; если подписи нет, прозвоните винт со штырьком «A» на гребёнке рядом. Затяните и подёргайте.</li>
+        <li>Подпишите кабель кусочком скотча «RS485 монитор», чтобы потом не перепутать с сетевым.</li>
+      </ul></li>
+      <li><h3>Проверьте мультиметром до включения</h3><ul>
+        <li>Режим прозвонки (пищалка). Щупы на <b>5V</b> и <b>GND</b> ESP32 — пищать <b>не должно</b>. Если пищит — где-то замыкание, ищите.</li>
+        <li>Щупы на <b>GPIO16</b> и <b>GND</b> — пищать не должно (в режиме «Ω» будет около 2 кОм).</li>
+        <li>Ещё раз пройдите чек-лист глазами. Это самый скучный и самый полезный шаг.</li>
+      </ul></li>
+      <li><h3>Первое включение — без батареи</h3><ul>
+        <li>Подключите ESP32 по USB к компьютеру. На модуле MAX485 должен загореться красный светодиод — значит питание до него дошло.</li>
+        <li>Если что-то греется, пахнет или светодиод не горит — сразу выдерните USB и проверьте провода №1 и №2.</li>
+        <li>На Маке в терминале <code>ls /dev/cu.*</code> должен появиться порт <code>usbserial</code> или <code>SLAB</code>. Нет порта — сначала поменяйте USB-кабель.</li>
+        <li>Дальше — прошивка по <code>INSTRUCTIONS.md</code> в репозитории, шаги 4–6. Пока батарея не подключена, в журнале будет «BMS не найдена» — это нормально.</li>
+      </ul></li>
+      <li><h3>Подключите к батарее</h3><ul>
+        <li>На батарее DIP-переключатели: для одной батареи DIP1 = ON, остальные OFF.</li>
+        <li>Вставьте разъём в гнездо с подписью <b>RS485</b>. Кабель инвертора не трогайте.</li>
+        <li>Откройте <code>http://bms-monitor.local/</code>. В течение минуты статус должен смениться на «на связи».</li>
+        <li>Не нашлась — отключите USB, <b>поменяйте местами жилы на винтах A и B</b> и попробуйте снова. Это безопасно, перепутанные A/B ничего не ломают.</li>
+      </ul></li>
+      <li><h3>Уберите в коробку</h3><ul>
+        <li>Плату, модуль и макетку — в пластиковую коробку; провода закрепите стяжкой или термоклеем, чтобы рывок кабеля не выдернул их.</li>
+        <li>Не кладите устройство на батарею и рядом с её силовыми клеммами и толстыми кабелями.</li>
+        <li>Оставьте доступ к USB-разъёму — понадобится для перепрошивки.</li>
+      </ul></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Чего не делать</h2>
+      <ul class="dont">
+        <li>Не подавать 5 В на вывод 3V3 и не соединять 5V с GND.</li>
+        <li>Не подключать RO модуля к GPIO16 напрямую, без резисторов.</li>
+        <li>Не подключать остальные жилы кабеля и не замыкать их между собой.</li>
+        <li>Не трогать силовые клеммы батареи и кабель инвертора — для монитора они не нужны.</li>
+        <li>Не втыкать этот кабель в порт CAN, LAN или куда-то кроме RS485.</li>
+        <li>Не переставлять провода при включённом USB.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Если что-то не так</h2>
+      <p><b>Не горит светодиод на модуле</b> — проверьте провода №1 (5V → VCC) и №2 (GND → GND).</p>
+      <p><b>Компьютер не видит плату</b> — другой USB-кабель, другой порт; при прошивке зажмите кнопку BOOT.</p>
+      <p><b>«BMS не найдена», байтов нет</b> — поменяйте A и B; проверьте, что горит RUN на батарее; проверьте столбик 3 (провода №4, 5, 6).</p>
+      <p><b>«получено N байт, не похоже на ответ»</b> — скорее всего перепутаны A/B, либо на этой шине уже есть инвертор.</p>
+      <p>Журнал поиска виден на <code>http://bms-monitor.local/log</code>.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const C={1:'#e03131',2:'#1a1a1a',3:'#f5c400',4:'#2f9e44',5:'#2f9e44',6:'#2f9e44',7:'#1c7ed6',8:'#9c36b5',9:'#1a1a1a'};
+const tag=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="13" fill="${C[n]}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${n==3?'#111':'#fff'}">${n}</text>`;
+const wire=(pts,n)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${C[n]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`+tag(...pts[pts.length-1],n);
+const pinDot=(x,y,used)=>`<circle cx="${x}" cy="${y}" r="${used?6.5:5}" fill="${used?'#ffd43b':'#c7a24a'}" stroke="#0c0d0f" stroke-width="1.5"/>`;
+let o='';
+
+/* ---------- ESP32 */
+const R=['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','D1','D0','CLK'];
+const L=['3V3','EN','VP','VN','34','35','32','33','25','26','27','14','12','GND','13','D2','D3','CMD','5V'];
+const RU={0:9,6:2,10:3,11:8,12:6}, LU={18:1};
+const py=i=>140+i*24;
+o+=`<text x="190" y="18" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">ESP32 DevKit, 38 выводов</text>`;
+o+=`<rect x="140" y="28" width="100" height="44" rx="3" fill="#121317"/><path d="M152 40h76v10h-70v10h70" fill="none" stroke="#3a3d46" stroke-width="3"/>`;
+o+=`<rect x="60" y="62" width="260" height="568" rx="10" fill="#1b1d22"/>`;
+o+=`<rect x="135" y="74" width="110" height="140" rx="4" fill="#c9ccd1"/><rect x="141" y="80" width="98" height="128" rx="3" fill="none" stroke="#a9adb4"/><text x="190" y="140" text-anchor="middle" font-size="17" font-weight="700" fill="#2b2e33">ESP-32D</text>`;
+o+=`<rect x="66" y="128" width="18" height="456" rx="2" fill="#0c0d0f"/><rect x="296" y="128" width="18" height="456" rx="2" fill="#0c0d0f"/>`;
+R.forEach((t,i)=>{const u=i in RU;o+=pinDot(305,py(i),u)+`<text x="288" y="${py(i)+4}" text-anchor="end" font-size="${u?14:12}" font-weight="${u?700:400}" fill="${u?'#fff':'#9aa0aa'}">${t}</text>`});
+L.forEach((t,i)=>{const u=i in LU;o+=pinDot(75,py(i),u)+`<text x="92" y="${py(i)+4}" font-size="${u?14:12}" font-weight="${u?700:400}" fill="${u?'#fff':'#9aa0aa'}">${t}</text>`});
+o+=`<rect x="98" y="594" width="22" height="18" rx="3" fill="#d0d3d8"/><text x="109" y="590" text-anchor="middle" font-size="11" fill="#9aa0aa">EN</text>`;
+o+=`<rect x="260" y="594" width="22" height="18" rx="3" fill="#d0d3d8"/><text x="271" y="590" text-anchor="middle" font-size="11" fill="#9aa0aa">BOOT</text>`;
+o+=`<rect x="165" y="606" width="50" height="32" rx="3" fill="#b8bcc2"/><text x="190" y="660" text-anchor="middle" font-size="12" fill="currentColor">micro-USB</text>`;
+for(const i in RU){const n=RU[i];o+=wire([[305,py(i)],[352,py(i)]],n)}
+o+=wire([[75,py(18)],[30,py(18)]],1);
+
+/* ---------- макетка */
+const bx=n=>400+(n-1)*26, by=k=>572+k*22;
+const J={3:'#d3f9d8',7:'#d0ebff',10:'#f3d9fa',13:'#dee2e6'};
+o+=`<text x="582" y="470" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">Макетная плата (верхняя половина)</text>`;
+o+=`<rect x="378" y="540" width="410" height="156" rx="8" fill="#f2efe6" stroke="#cfc8b6"/>`;
+for(const n in J)o+=`<rect x="${bx(n)-11}" y="${by(0)-12}" width="22" height="112" rx="4" fill="${J[n]}"/>`;
+for(let n=1;n<=15;n++){const u=n in J;o+=`<text x="${bx(n)}" y="685" text-anchor="middle" font-size="${u?14:11}" font-weight="${u?700:400}" fill="${u?'#111':'#8a8576'}">${n}</text>`;for(let k=0;k<5;k++)o+=`<rect x="${bx(n)-4}" y="${by(k)-4}" width="8" height="8" rx="1.5" fill="#4a4740"/>`}
+'abcde'.split('').forEach((c,k)=>o+=`<text x="386" y="${by(k)+4}" font-size="11" fill="#8a8576">${c}</text>`);
+const res=(n1,n2,k,bands,label)=>{const x1=bx(n1),x2=bx(n2),y=by(k),cx=(x1+x2)/2;let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#8d8d8d" stroke-width="2.5"/><rect x="${cx-24}" y="${y-8}" width="48" height="16" rx="7" fill="#e9d3a5" stroke="#b89a5c"/>`;bands.forEach((b,i)=>s+=`<rect x="${cx-16+i*9}" y="${y-8}" width="5" height="16" fill="${b}"/>`);return s+`<text x="${cx}" y="712" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${label}</text>`};
+o+=res(7,10,3,['#7a4a24','#111','#d9480f','#c9a227'],'1 кОм');
+o+=res(10,13,4,['#d9480f','#111','#d9480f','#c9a227'],'2 кОм');
+o+=wire([[bx(3),by(0)],[bx(3)-30,512],[bx(3)-30,500]],4);
+o+=wire([[bx(3),by(1)],[bx(3),500]],5);
+o+=wire([[bx(3),by(2)],[bx(3)+30,512],[bx(3)+30,500]],6);
+o+=wire([[bx(7),by(0)],[bx(7),500]],7);
+o+=wire([[bx(10),by(0)],[bx(10),500]],8);
+o+=wire([[bx(13),by(0)],[bx(13),500]],9);
+
+/* ---------- модуль MAX485 */
+o+=`<text x="925" y="134" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">Модуль MAX485</text>`;
+o+=`<rect x="840" y="150" width="170" height="350" rx="6" fill="#1f4fae"/>`;
+const mx=[870,905,940,975];
+o+=`<rect x="855" y="161" width="135" height="18" rx="2" fill="#0c0d0f"/><rect x="855" y="471" width="135" height="18" rx="2" fill="#0c0d0f"/>`;
+['VCC','B','A','GND'].forEach((t,i)=>o+=pinDot(mx[i],170,i==0||i==3)+`<text x="${mx[i]}" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${t}</text>`);
+['RO','RE','DE','DI'].forEach((t,i)=>o+=pinDot(mx[i],480,1)+`<text x="${mx[i]}" y="463" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${t}</text>`);
+o+=`<rect x="905" y="206" width="55" height="72" rx="3" fill="#3aa35a" stroke="#2b7c44"/>`;
+[[222,'B'],[258,'A']].forEach(([y,t])=>o+=`<circle cx="930" cy="${y}" r="12" fill="#cfd3d8" stroke="#8e949c"/><line x1="922" y1="${y-6}" x2="938" y2="${y+6}" stroke="#6f757d" stroke-width="2.5"/><text x="894" y="${y+5}" text-anchor="end" font-size="14" font-weight="700" fill="#fff">${t}</text>`);
+o+=`<rect x="888" y="330" width="74" height="48" rx="3" fill="#121212"/><text x="925" y="358" text-anchor="middle" font-size="11" fill="#cfcfcf">MAX485</text>`;
+o+=`<circle cx="985" cy="300" r="4" fill="#ff6b6b"/><text x="985" y="290" text-anchor="end" font-size="10" fill="#cdd9f5">LED</text>`;
+o+=wire([[mx[0],170],[815,170]],1);
+o+=wire([[mx[3],170],[1036,170]],2);
+o+=wire([[mx[0],480],[mx[0],545]],7);
+o+=wire([[mx[1],480],[mx[1],545]],5);
+o+=wire([[mx[2],480],[mx[2],545]],4);
+o+=wire([[mx[3],480],[mx[3],545]],3);
+
+/* ---------- кабель */
+o+=`<polyline points="960,258 1060,258 1082,246" fill="none" stroke="#e8590c" stroke-width="6" stroke-linecap="round"/>`;
+o+=`<polyline points="960,222 1060,222 1082,234" fill="none" stroke="#bdbdbd" stroke-width="8" stroke-linecap="round"/><polyline points="960,222 1060,222 1082,234" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><polyline points="960,222 1060,222 1082,234" fill="none" stroke="#e8590c" stroke-width="6" stroke-dasharray="7 7"/>`;
+o+=`<text x="1016" y="212" font-size="12" fill="currentColor">B: бело-оранж.</text><text x="1016" y="278" font-size="12" fill="currentColor">A: оранжевая</text>`;
+o+=`<rect x="1080" y="228" width="62" height="24" rx="5" fill="#8f99a5"/><rect x="1140" y="220" width="50" height="40" rx="4" fill="#e3ebf3" stroke="#8f99a5"/>`;
+for(let i=0;i<8;i++)o+=`<rect x="${1176}" y="${223+i*4.3}" width="10" height="2.4" fill="#d4a017"/>`;
+o+=`<text x="1190" y="300" text-anchor="end" font-size="13" font-weight="600" fill="currentColor">к гнезду RS485</text><text x="1190" y="318" text-anchor="end" font-size="13" fill="currentColor">батареи</text>`;
+
+document.getElementById('dia').innerHTML=o;
+
+/* ---------- мини-схемы */
+let b='';for(let n=0;n<6;n++){const x=40+n*48;if(n==2)b+=`<rect x="${x-14}" y="30" width="28" height="128" rx="6" fill="#d0ebff"/>`;b+=`<text x="${x}" y="22" text-anchor="middle" font-size="13" fill="currentColor">${n+1}</text>`;for(let k=0;k<5;k++)b+=`<rect x="${x-6}" y="${40+k*24}" width="12" height="12" rx="2" fill="${n==2?'#1c7ed6':'#8a8576'}"/>`}
+b+=`<line x1="136" y1="46" x2="136" y2="142" stroke="#1c7ed6" stroke-width="3" stroke-dasharray="4 4"/><text x="200" y="182" text-anchor="middle" font-size="13" fill="currentColor">столбик 3: все 5 дырочек — одна точка</text>`;
+document.getElementById('bb').innerHTML=b;
+
+document.getElementById('dv').innerHTML=`<line x1="70" y1="20" x2="70" y2="170" stroke="currentColor" stroke-width="2.5"/>
+<rect x="58" y="40" width="24" height="40" rx="4" fill="#e9d3a5" stroke="#b89a5c"/><rect x="58" y="110" width="24" height="40" rx="4" fill="#e9d3a5" stroke="#b89a5c"/>
+<circle cx="70" cy="95" r="5" fill="#9c36b5"/><line x1="70" y1="95" x2="160" y2="95" stroke="#9c36b5" stroke-width="3"/>
+<text x="90" y="24" font-size="13" fill="currentColor">RO модуля: 5 В</text><text x="92" y="65" font-size="13" fill="currentColor">1 кОм</text><text x="92" y="135" font-size="13" fill="currentColor">2 кОм</text>
+<text x="168" y="92" font-size="13" font-weight="700" fill="currentColor">GPIO16</text><text x="168" y="110" font-size="13" fill="currentColor">≈ 3,3 В</text><text x="90" y="176" font-size="13" fill="currentColor">GND: 0 В</text>`;
+
+const RJ=[['1','#fff','#e8590c'],['2','#e8590c'],['3','#fff','#2f9e44'],['4','#1c7ed6'],['5','#fff','#1c7ed6'],['6','#2f9e44'],['7','#fff','#8d5524'],['8','#8d5524']];
+let r=`<rect x="70" y="40" width="200" height="90" rx="6" fill="#e3ebf3" stroke="#8f99a5" stroke-width="2"/><rect x="140" y="130" width="60" height="18" rx="3" fill="#cdd6df" stroke="#8f99a5"/><text x="170" y="166" text-anchor="middle" font-size="12" fill="currentColor">защёлка снизу</text>`;
+RJ.forEach(([n,c1,c2],i)=>{const x=88+i*22,on=i<2;r+=`<rect x="${x}" y="52" width="14" height="40" rx="2" fill="${c1}" stroke="#777"/>`;if(c2)r+=`<rect x="${x+4}" y="52" width="6" height="40" fill="${c2}"/>`;r+=`<text x="${x+7}" y="112" text-anchor="middle" font-size="13" font-weight="${on?700:400}" fill="${on?'#b42318':'#555'}">${n}</text>`});
+r+=`<text x="95" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">B</text><text x="117" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">A</text>`;
+document.getElementById('rj').innerHTML=r;
+
+/* ---------- чек-лист */
+const rows=[
+ ['1','ESP32: 5V (левый ряд, самый нижний)','Модуль: VCC','мама–мама'],
+ ['2','ESP32: GND (правый ряд, между 21 и 19)','Модуль: GND','мама–мама'],
+ ['3','ESP32: 17','Модуль: DI','мама–мама'],
+ ['4','Модуль: DE','Макетка: столбик 3','мама–папа'],
+ ['5','Модуль: RE','Макетка: столбик 3','мама–папа'],
+ ['6','ESP32: 4','Макетка: столбик 3','мама–папа'],
+ ['7','Модуль: RO','Макетка: столбик 7','мама–папа'],
+ ['8','ESP32: 16','Макетка: столбик 10','мама–папа'],
+ ['9','ESP32: GND (правый ряд, самый верхний)','Макетка: столбик 13','мама–папа'],
+ ['1к','Макетка: столбик 7','Макетка: столбик 10','резистор 1 кОм'],
+ ['2к','Макетка: столбик 10','Макетка: столбик 13','резистор 2 кОм'],
+ ['A','Кабель: оранжевая (контакт 2)','Модуль: винт A','под винт'],
+ ['B','Кабель: бело-оранжевая (контакт 1)','Модуль: винт B','под винт']];
+const KEY='bms-wiring-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const tb=document.getElementById('tb');
+const badge=n=>{const c=C[n];if(c)return `<span class="n" style="background:${c};${n==3?'color:#111':''}">${n}</span>`;const bg=n.includes('к')?'#b89a5c':'#e8590c';return `<span class="n r" style="background:${bg}">${n}</span>`};
+tb.innerHTML=rows.map((r,i)=>`<tr id="w${i}"><td data-l="Готово"><input type="checkbox" id="c${i}" aria-label="Провод ${r[0]} подключён"></td><td data-l="№">${badge(r[0])}</td><td data-l="Откуда"></td><td data-l="Куда"></td><td data-l="Провод"></td></tr>`).join('');
+rows.forEach((r,i)=>{const t=document.getElementById('w'+i).cells;t[2].textContent=r[1];t[3].textContent=r[2];t[4].textContent=r[3]});
+const upd=()=>{let k=0;rows.forEach((r,i)=>{const on=!!done[i];document.getElementById('c'+i).checked=on;document.getElementById('w'+i).classList.toggle('done',on);if(on)k++});document.getElementById('cnt').textContent=`${k} из ${rows.length}`;document.getElementById('met').style.width=(k/rows.length*100)+'%';try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+tb.addEventListener('change',e=>{const i=+e.target.id.slice(1);done[i]=e.target.checked;upd()});
+document.getElementById('rst').addEventListener('click',()=>{done={};upd()});
+upd();
+}
+</script>
+</body>
+</html>
