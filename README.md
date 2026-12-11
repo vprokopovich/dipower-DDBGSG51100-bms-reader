@@ -39,7 +39,7 @@ ESP32 опрашивает BMS батареи по RS485 и отдаёт тел�
 
 | Компонент | Ссылка | Примечание |
 |---|---|---|
-| ESP32 DevKit V1 (ESP-WROOM-32, 30 pin) | [arduino.ua](https://arduino.ua/prod3990-wi-fi-modyl-devkit-v1-s-esp-32) | ~295 грн; на момент проверки «очікується» — подойдёт любой аналог с [prom.ua](https://prom.ua/Wifi-esp32-wroom.html) |
+| ESP32 DevKit V1 (ESP-WROOM-32, 30 pin) | [arduino.ua](https://arduino.ua/prod3990-wi-fi-modyl-devkit-v1-s-esp-32) | ~295 грн; на момент проверки «очікується» — подойдёт любой аналог с [prom.ua](https://prom.ua/Wifi-esp32-wroom.html). Подходит и 38-pin DevKitC (модуль ESP-32D / WROOM-32D/32E): та же прошивка `esp32dev`, вывод питания там подписан **5V** вместо VIN |
 | Модуль MAX485 UART↔RS485 | [arduino.ua](https://arduino.ua/prod1343-interfeisnii-modyl-max485-uart-rs485) | ~29 грн |
 | Резисторы 1 кОм и 2 кОм (0.25 Вт) | любой радиомагазин | делитель 5 В → 3.3 В на линии RO |
 | Патч-корд RJ45 (T568B) | любой | один конец отрезается, используются 2 жилы |

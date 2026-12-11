@@ -12,7 +12,7 @@
 
 **Вариант A — из модулей** (дешевле, нужно припаять два резистора):
 
-- [ ] ESP32 DevKit V1, 30 pin — [arduino.ua](https://arduino.ua/prod3990-wi-fi-modyl-devkit-v1-s-esp-32) или любой аналог с [prom.ua](https://prom.ua/Wifi-esp32-wroom.html)
+- [ ] ESP32 DevKit V1, 30 pin — [arduino.ua](https://arduino.ua/prod3990-wi-fi-modyl-devkit-v1-s-esp-32) или любой аналог с [prom.ua](https://prom.ua/Wifi-esp32-wroom.html); 38-pin DevKitC (ESP-32D, WROOM-32D/32E) тоже подходит
 - [ ] Модуль MAX485 — [arduino.ua](https://arduino.ua/prod1343-interfeisnii-modyl-max485-uart-rs485)
 - [ ] Резисторы 1 кОм и 2 кОм
 - [ ] Провода Dupont «мама-мама», 5–6 штук
@@ -48,7 +48,7 @@
 
 | ESP32 DevKit | MAX485 | Примечание |
 |---|---|---|
-| VIN (5V) | VCC | |
+| VIN (5V) | VCC | на 38-pin платах вывод подписан **5V** (внизу слева, рядом с CMD) |
 | GND | GND | |
 | GPIO17 | DI | |
 | GPIO4 | DE и RE | оба вывода модуля соединить вместе |
@@ -72,7 +72,9 @@ pip install platformio
 
 Либо поставьте расширение «PlatformIO IDE» в VS Code.
 
-Драйвер USB: у большинства плат стоит CP2102 или CH340. Если после подключения платы в диспетчере
+Драйвер USB: у большинства плат стоит CP2102 или CH340. На macOS после подключения платы должен
+появиться порт `/dev/cu.usbserial-*` или `/dev/cu.SLAB_USBtoUART` (проверка: `ls /dev/cu.*`); если его
+нет — сначала попробуйте другой кабель (многие micro-USB кабели только для зарядки). Если после подключения платы в диспетчере
 устройств Windows не появился COM-порт — установите драйвер соответствующего чипа.
 
 ## Шаг 5. Впишите настройки Wi-Fi
